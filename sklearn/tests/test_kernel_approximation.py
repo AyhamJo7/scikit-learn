@@ -170,6 +170,24 @@ def test_additive_chi2_sampler_wrong_sample_steps(method):
         getattr(transformer, method)(X)
 
 
+@pytest.mark.parametrize("csr_container", [None, *CSR_CONTAINERS])
+def test_additive_chi2_sampler_integer_input(csr_container):
+    """Check that integer counts are mapped like the same values as floats."""
+    X_int = np.array([[1, 2, 0], [3, 0, 4]])
+    X_float = X_int.astype(np.float64)
+    if csr_container is not None:
+        X_int, X_float = csr_container(X_int), csr_container(X_float)
+
+    transformer = AdditiveChi2Sampler(sample_steps=3)
+    X_int_trans = transformer.fit_transform(X_int)
+    X_float_trans = transformer.fit_transform(X_float)
+    if csr_container is not None:
+        X_int_trans, X_float_trans = X_int_trans.toarray(), X_float_trans.toarray()
+
+    assert X_int_trans.dtype == np.float64
+    assert_allclose(X_int_trans, X_float_trans)
+
+
 def test_skewed_chi2_sampler():
     # test that RBFSampler approximates kernel on random data
 

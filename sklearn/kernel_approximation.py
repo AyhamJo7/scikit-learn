@@ -713,6 +713,10 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         )
         # The feature map has the dtype of X, which would truncate it for integers.
         if X.dtype.kind in "iub":
+            if sp.issparse(X) and X.dtype.kind == "b":
+                # Duplicate True entries mean True, but astype would add them up.
+                X = X.copy()
+                X.sum_duplicates()
             X = X.astype(np.float64)
         sparse = sp.issparse(X)
 

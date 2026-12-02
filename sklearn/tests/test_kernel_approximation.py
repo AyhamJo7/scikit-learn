@@ -207,6 +207,19 @@ def test_additive_chi2_sampler_stored_zeros(csr_container, dtype):
     assert_allclose(X_trans.toarray(), sampler.fit_transform(X.toarray()))
 
 
+@pytest.mark.parametrize("csr_container", CSR_CONTAINERS)
+def test_additive_chi2_sampler_duplicate_booleans(csr_container):
+    """Check that two stored True values at one position still count as True."""
+    data = np.array([True, True])
+    X = csr_container((data, np.array([0, 0]), np.array([0, 2])), shape=(1, 1))
+    sampler = AdditiveChi2Sampler()
+
+    X_trans = sampler.fit_transform(X)
+
+    assert_allclose(X_trans.toarray(), sampler.fit_transform(X.toarray()))
+    assert X.nnz == 2  # the input is left untouched
+
+
 def test_skewed_chi2_sampler():
     # test that RBFSampler approximates kernel on random data
 

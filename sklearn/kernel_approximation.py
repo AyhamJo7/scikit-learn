@@ -711,17 +711,10 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         X = validate_data(
             self, X, accept_sparse="csr", reset=False, ensure_non_negative=True
         )
-        sparse = sp.issparse(X)
-        if sparse:
-            # The map is applied to each stored value and takes its log, so merge
-            # duplicates (in the input dtype) and drop zeros, without touching the
-            # caller's matrix.
-            X = X.copy()
-            X.sum_duplicates()
-            X.eliminate_zeros()
         # The feature map has the dtype of X, which would truncate it for integers.
         if X.dtype.kind in "iub":
             X = X.astype(np.float64)
+        sparse = sp.issparse(X)
 
         if self.sample_interval is None:
             # See figure 2 c) of "Efficient additive kernels via explicit feature maps"
@@ -818,7 +811,8 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         )
         X_new = [X_step]
 
-        log_step_nz = sample_interval * np.log(X.data)
+        # A stored zero maps to zero: step_nz zeroes it, so avoid log(0) here.
+        log_step_nz = sample_interval * np.log(np.where(X.data == 0, 1, X.data))
         step_nz = 2 * X.data * sample_interval
 
         for j in range(1, sample_steps):

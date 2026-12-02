@@ -194,6 +194,21 @@ def test_additive_chi2_sampler_keeps_float_dtype():
     assert AdditiveChi2Sampler().fit_transform(X).dtype == np.float16
 
 
+@pytest.mark.parametrize("csr_container", CSR_CONTAINERS)
+@pytest.mark.parametrize("dtype", [np.float64, np.uint8, bool])
+def test_additive_chi2_sampler_noncanonical_sparse(csr_container, dtype):
+    """Check that stored zeros and duplicate entries match the dense input."""
+    # One stored zero at (0, 0) and two entries at (0, 1).
+    data = np.array([0, 1, 1], dtype=dtype)
+    X = csr_container((data, np.array([0, 1, 1]), np.array([0, 3])), shape=(1, 2))
+    sampler = AdditiveChi2Sampler()
+
+    X_trans = sampler.fit_transform(X)
+
+    assert_allclose(X_trans.toarray(), sampler.fit_transform(X.toarray()))
+    assert X.nnz == 3  # the input is left untouched
+
+
 def test_skewed_chi2_sampler():
     # test that RBFSampler approximates kernel on random data
 

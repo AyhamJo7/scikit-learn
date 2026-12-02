@@ -709,13 +709,11 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
             the type of the input X.
         """
         X = validate_data(
-            self,
-            X,
-            accept_sparse="csr",
-            dtype=[np.float64, np.float32],
-            reset=False,
-            ensure_non_negative=True,
+            self, X, accept_sparse="csr", reset=False, ensure_non_negative=True
         )
+        # The feature map has the dtype of X, which would truncate it for integers.
+        if X.dtype.kind in "iub":
+            X = X.astype(np.float64)
         sparse = sp.issparse(X)
 
         if self.sample_interval is None:

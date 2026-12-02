@@ -188,6 +188,12 @@ def test_additive_chi2_sampler_integer_input(csr_container):
     assert_allclose(X_int_trans, X_float_trans)
 
 
+def test_additive_chi2_sampler_keeps_float_dtype():
+    """Check that only integer and boolean input is promoted."""
+    X = np.array([[1, 2]], dtype=np.float16)
+    assert AdditiveChi2Sampler().fit_transform(X).dtype == np.float16
+
+
 def test_skewed_chi2_sampler():
     # test that RBFSampler approximates kernel on random data
 

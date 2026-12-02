@@ -220,6 +220,19 @@ def test_additive_chi2_sampler_duplicate_booleans(csr_container):
     assert X.nnz == 2  # the input is left untouched
 
 
+@pytest.mark.parametrize("dtype", [np.int64, np.float32])
+def test_additive_chi2_sampler_torch_cpu_input(dtype):
+    """Check that CPU torch input works with array API dispatch enabled."""
+    xp, _ = _array_api_for_tests("torch", "cpu")
+    X = np.array([[1, 2]], dtype=dtype)
+    expected = AdditiveChi2Sampler().fit_transform(X)
+
+    with config_context(array_api_dispatch=True):
+        X_trans = AdditiveChi2Sampler().fit_transform(xp.asarray(X))
+
+    assert_allclose(X_trans, expected)
+
+
 def test_skewed_chi2_sampler():
     # test that RBFSampler approximates kernel on random data
 

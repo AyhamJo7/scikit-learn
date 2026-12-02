@@ -711,14 +711,17 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         X = validate_data(
             self, X, accept_sparse="csr", reset=False, ensure_non_negative=True
         )
+        sparse = sp.issparse(X)
+        if not sparse:
+            # Array API dispatch can pass through non-NumPy CPU arrays.
+            X = np.asarray(X)
         # The feature map has the dtype of X, which would truncate it for integers.
         if X.dtype.kind in "iub":
-            if sp.issparse(X) and X.dtype.kind == "b":
+            if sparse and X.dtype.kind == "b":
                 # Duplicate True entries mean True, but astype would add them up.
                 X = X.copy()
                 X.sum_duplicates()
             X = X.astype(np.float64)
-        sparse = sp.issparse(X)
 
         if self.sample_interval is None:
             # See figure 2 c) of "Efficient additive kernels via explicit feature maps"
